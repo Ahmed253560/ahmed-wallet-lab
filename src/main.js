@@ -3,7 +3,7 @@ import { UniversalConnector } from '@reown/appkit-universal-connector';
 
 const PROJECT_ID = '54aca1491a58b81435aa4d3d4c27f647';
 
-const bscMainnet = {
+const BSC = {
   id: 56,
   chainNamespace: 'eip155',
   caipNetworkId: 'eip155:56',
@@ -20,78 +20,96 @@ const bscMainnet = {
   }
 };
 
-const app = document.createElement('div');
+let connector = null;
+let connectedAddress = null;
 
-app.innerHTML = `
-  <div style="
-    max-width:500px;
-    margin:30px auto;
-    padding:25px;
-    background:#151b2b;
-    color:white;
-    border-radius:18px;
-    font-family:Arial,sans-serif;
-    text-align:center;
-  ">
-    <h2>Ahmed Wallet Lab</h2>
-    <p>اتصال المحفظة عبر WalletConnect</p>
+const connectButton = document.getElementById('connectBtn');
+const status = document.getElementById('status');
+const connectionState = document.getElementById('connectionState');
 
-    <button id="connectWallet" style="
-      padding:14px 25px;
-      background:#2878ff;
-      color:white;
-      border:0;
-      border-radius:10px;
-      cursor:pointer;
-    ">ربط المحفظة</button>
+if (!connectButton || !status || !connectionState) {
+  throw new Error('لم يتم العثور على عناصر الاتصال في الصفحة');
+}
 
-    <p id="walletStatus">جاري تجهيز الاتصال...</p>
-    <p id="walletAddress"></p>
+// مكان مستقل لعرض عنوان المحفظة المتصلة
+const connectedBox = document.createElement('div');
+connectedBox.id = 'connectedWalletAddress';
+connectedBox.className = 'address-box';
+connectedBox.style.display = 'none';
+connectedBox.style.marginTop = '12px';
+connectButton.insertAdjacentElement('afterend', connectedBox);
 
-    <button id="disconnectWallet" style="
-      padding:12px 20px;
-      background:#444;
-      color:white;
-      border:0;
-      border-radius:10px;
-      cursor:pointer;
-      display:none;
-    ">فصل المحفظة</button>
-  </div>
-`;
+// استبدال الزر لإزالة مستمع الاتصال القديم
+const newConnectButton = connectButton.cloneNode(true);
+connectButton.replaceWith(newConnectButton);
 
-document.body.appendChild(app);
+const disconnectButton = document.createElement('button');
+disconnectButton.textContent = 'فصل المحفظة';
+disconnectButton.className = 'btn-copy';
+disconnectButton.style.display = 'none';
+connectedBox.insertAdjacentElement('afterend', disconnectButton);
 
-const status = document.getElementById('walletStatus');
-const addressBox = document.getElementById('walletAddress');
-const connectButton = document.getElementById('connectWallet');
-const disconnectButton = document.getElementById('disconnectWallet');
+function showAccount(account) {
+  connectedAddress = account || null;
+  window.ahmedConnectedAccount = connectedAddress;
 
-let connector;
+  if (connectedAddress) {
+    connectedBox.textContent =
+      'المحفظة المتصلة: ' + connectedAddress;
+
+    connectedBox.style.display = 'block';
+    connectionState.textContent =
+      'المحفظة متصلة على BNB Smart Chain';
+
+    newConnectButton.textContent = 'المحفظة متصلة';
+    disconnectButton.style.display = 'block';
+  } else {
+    connectedBox.textContent = '';
+    connectedBox.style.display = 'none';
+
+    connectionState.textContent = 'المحفظة غير متصلة';
+    newConnectButton.textContent = 'ربط المحفظة';
+    disconnectButton.style.display = 'none';
+  }
+
+  window.dispatchEvent(
+    new CustomEvent('ahmed-wallet-changed', {
+      detail: { address: connectedAddress }
+    })
+  );
+}
+
+function getAddress(session) {
+  const accounts = session?.namespaces?.eip155?.accounts || [];
+
+  const account = accounts.find(item =>
+    item.startsWith('eip155:56:')
+  );
+
+  return account ? account.split(':')[2] : null;
+}
 
 async function initializeWallet() {
   try {
-    status.textContent = 'جاري تهيئة الاتصال...';
+    status.textContent = 'جاري تجهيز الاتصال...';
 
     connector = await UniversalConnector.init({
       projectId: PROJECT_ID,
 
       metadata: {
         name: 'Ahmed Wallet Lab',
-        description: 'محفظة واتصال عبر BNB Smart Chain',
+        description: 'اتصال بمحفظة BNB Smart Chain',
         url: window.location.origin,
-        icons: ['https://ahmed253560.github.io/ahmed-wallet-lab/']
+        icons: []
       },
 
       networks: [
         {
           methods: [
-            'eth_sendTransaction',
             'personal_sign',
-            'eth_signTypedData',
-            'eth_signTypedData_v4'
+            'eth_sendTransaction'
           ],
-          chains: [bscMainnet],
+          chains: [BSC],
           events: [
             'accountsChanged',
             'chainChanged'
@@ -101,58 +119,60 @@ async function initializeWallet() {
       ]
     });
 
-    status.textContent = 'جاهز للاتصال بالمحفظة';
+    const existingSession = connector.provider.session;
+    const existingAddress = getAddress(existingSession);
+
+    if (existingAddress) {
+      showAccount(existingAddress);
+      status.textContent = 'تم استعادة اتصال المحفظة';
+    } else {
+      status.textContent = 'جاهز لربط المحفظة';
+    }
 
   } catch (error) {
-    status.textContent = 'تعذر تجهيز الاتصال: ' + error.message;
+    status.textContent =
+      'تعذر تجهيز الاتصال: ' + error.message;
   }
 }
 
-connectButton.addEventListener('click', async () => {
+newConnectButton.addEventListener('click', async () => {
+  if (!connector) {
+    status.textContent = 'انتظر حتى يكتمل تجهيز الاتصال';
+    return;
+  }
+
+  newConnectButton.disabled = true;
+  status.textContent = 'جاري فتح طلب الاتصال...';
+
   try {
-    if (!connector) {
-      status.textContent = 'انتظر تجهيز الاتصال أولاً';
-      return;
+    const { session } = await connector.connect();
+    const address = getAddress(session);
+
+    if (!address) {
+      throw new Error('لم يتم العثور على حساب BNB متصل');
     }
 
-    status.textContent = 'افتح طلب الاتصال وامسح رمز QR';
-
-    const result = await connector.connect();
-    const session = result.session;
-
-    const accounts = session?.namespaces?.eip155?.accounts || [];
-
-    if (accounts.length === 0) {
-      status.textContent = 'لم يتم العثور على حساب متصل';
-      return;
-    }
-
-    const account = accounts[0];
-    const walletAddress = account.split(':').pop();
-
-    addressBox.textContent = 'عنوان المحفظة: ' + walletAddress;
+    showAccount(address);
     status.textContent = 'تم الاتصال بالمحفظة بنجاح';
 
-    connectButton.style.display = 'none';
-    disconnectButton.style.display = 'inline-block';
-
   } catch (error) {
-    status.textContent = 'لم يكتمل الاتصال: ' + error.message;
+    status.textContent =
+      'تعذر الاتصال: ' + (error.message || 'خطأ غير معروف');
+
+  } finally {
+    newConnectButton.disabled = false;
   }
 });
 
 disconnectButton.addEventListener('click', async () => {
   try {
     await connector.disconnect();
-
-    addressBox.textContent = '';
-    status.textContent = 'تم فصل المحفظة';
-
-    connectButton.style.display = 'inline-block';
-    disconnectButton.style.display = 'none';
+    showAccount(null);
+    status.textContent = 'تم فصل المحفظة بنجاح';
 
   } catch (error) {
-    status.textContent = 'تعذر فصل الاتصال: ' + error.message;
+    status.textContent =
+      'تعذر فصل المحفظة: ' + error.message;
   }
 });
 
