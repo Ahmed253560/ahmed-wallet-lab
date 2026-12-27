@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استقبال USDT وBNB - Ahmed Wallet Lab</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #090d16;
+  color: #f8fafc;
+  padding: 20px;
+}
+
+.tw-card {
+  width: 100%;
+  max-width: 430px;
+  background: #161b26;
+  border: 1px solid #293449;
+  border-radius: 24px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 24px 48px #0009;
+}
+
+.coin-header {
+  display: inline-flex;
+  gap: 9px;
+  background: #26a17b20;
+  border: 1px solid #26a17b55;
+  padding: 8px 17px;
+  border-radius: 30px;
+  font-weight: 800;
+}
+
+.usdt { color: #26a17b; }
+.bnb { color: #f3ba2f; }
+
+h1 {
+  font-size: 21px;
+  margin: 15px 0 6px;
+}
+
+.sub {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.qr-card {
+  width: min(100%, 360px);
+  margin: 0 auto 17px;
+  padding: 12px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px #0003;
+}
+
+#qrCode {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+#qrCode canvas,
+#qrCode img {
+  max-width: 100%;
+  height: auto;
+}
+
+.qr-center-logo {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #08090c;
+  border-radius: 12px;
+  padding: 9px;
+  object-fit: contain;
+  z-index: 2;
+}
+
+.qr-address {
+  color: #090d16;
+  direction: ltr;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 650;
+  padding: 8px 8px 0;
+}
+
+.address-box {
+  background: #0b101a;
+  border: 1px solid #293449;
+  border-radius: 12px;
+  padding: 12px;
+  direction: ltr;
+  word-break: break-all;
+  font-size: 12px;
+  margin-bottom: 12px;
+  color: #dbeafe;
+}
+
+button {
+  width: 100%;
+  border: 0;
+  padding: 13px;
+  border-radius: 11px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.btn-copy {
+  background: #293449;
+  color: white;
+}
+
+.btn-connect {
+  background: #0500ff;
+  color: white;
+}
+
+.network {
+  background: #0b101a;
+  border: 1px solid #293449;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+.status {
+  min-height: 38px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #34d399;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 15px;
+}
+
+/* لوحة فحص الأمان */
+
+.scanner {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid #35445c;
+  border-radius: 17px;
+  background: #0b101a;
+  text-align: right;
+}
+
+.scanner h2 {
+  text-align: center;
+  font-size: 18px;
+  margin: 0 0 8px;
+  color: #60a5fa;
+}
+
+.scanner-description {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.scanner label {
+  display: block;
+  font-size: 12px;
+  color: #cbd5e1;
+  margin: 12px 0 6px;
+}
+
+.scanner input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #35445c;
+  border-radius: 9px;
+  background: #161b26;
+  color: white;
+  direction: ltr;
+  font-size: 12px;
+  outline: none;
+}
+
+.scanner input:focus {
+  border-color: #60a5fa;
+}
+
+.btn-scan {
+  background: #087e65;
+  color: white;
+}
+
+.scan-result {
+  margin-top: 14px;
+  padding: 12px;
+  background: #161b26;
+  border: 1px solid #293449;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  min-height: 45px;
+}
+
+.result-good {
+  color: #34d399;
+}
+
+.result-warning {
+  color: #fbbf24;
+}
+
+.result-error {
+  color: #fb7185;
+}
+
+.scanner-note {
+  color: #94a3b8;
+  font-size: 10px;
+  line-height: 1.8;
+  margin-top: 12px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<main class="tw-card">
+
+  <div class="coin-header">
+    <span class="usdt">USDT</span>
+    <span>•</span>
+    <span class="bnb">BNB BEP20</span>
+  </div>
+
+  <h1>استقبال المدفوعات</h1>
+
+  <p class="sub">
+    امسح رمز QR أو اربط محفظتك
+  </p>
+
+  <div class="qr-card">
+    <div id="qrCode"></div>
+    <div class="qr-address" id="qrAddress"></div>
+  </div>
+
+  <div class="address-box" id="walletAddress"></div>
+
+  <button class="btn-copy" id="copyBtn">
+    نسخ عنوان المحفظة
+  </button>
+
+  <button class="btn-connect" id="connectBtn">
+    ربط المحفظة
+  </button>
+
+  <div class="network">
+    <div>الشبكة: BNB Smart Chain</div>
+    <div>Chain ID: 56</div>
+    <div id="connectionState">المحفظة غير متصلة</div>
+  </div>
+
+  <div class="status" id="status">
+    جاهز لاستقبال المدفوعات
+  </div>
+
+  <!-- لوحة فحص الأمان -->
+
+  <section class="scanner">
+
+    <h2>Ahmed Wallet Security Scanner</h2>
+
+    <div class="scanner-description">
+      فحص أرصدة المحفظة وصلاحيات إنفاق التوكنات
+      على شبكة BNB Smart Chain.
+      الفحص للقراءة فقط.
+    </div>
+
+    <label>عنوان عقد التوكن</label>
+
+    <input
+      id="tokenContract"
+      type="text"
+      value="0x55d398326f99059fF775485246999027B3197955"
+      placeholder="عنوان عقد التوكن"
+      spellcheck="false"
+    >
+
+    <label>عنوان العقد الذي تريد فحص صلاحيته</label>
+
+    <input
+      id="spenderAddress"
+      type="text"
+      placeholder="أدخل عنوان العقد هنا"
+      spellcheck="false"
+    >
+
+    <label>عدد المنازل العشرية للتوكن</label>
+
+    <input
+      id="tokenDecimals"
+      type="number"
+      value="18"
+      min="0"
+      max="36"
+    >
+
+    <button class="btn-scan" id="scanBtn">
+      بدء فحص الأمان
+    </button>
+
+    <div class="scan-result" id="scanResult">
+      اربط محفظتك أولاً، ثم أدخل عنوان العقد الذي تريد فحصه.
+    </div>
+
+    <div class="scanner-note">
+      الفاحص لا ينفّذ معاملات ولا يسحب الأموال.
+      لا تدخل العبارة السرية أو المفتاح الخاص.
+      هذا الفحص لا يكتشف تلقائياً كل العقود التي منحتها صلاحيات.
+    </div>
+
+  </section>
+
+  <div class="notice">
+    هذا العنوان مخصص لاستقبال USDT وBNB
+    على شبكة BNB Smart Chain.
+    لا تطلب الصفحة أي تحويل أو صلاحية لسحب الأموال.
+  </div>
+
+</main>
+
+<script src="https://unpkg.com/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script>
+
+<script>
+"use strict";
+
+// عنوان محفظة الاستقبال
+const MY_ADDRESS =
+"0xBfB27dD03fA868570cb0b0Fe9657fD1cc9855FB9";
+
+// شبكة BNB Smart Chain
+const BSC_CHAIN_ID = "0x38";
+
+const RPC_URL =
+"https://bsc-dataseed.bnbchain.org";
+
+const logoData =
+"https://www.bnbchain.org/images/brand-guidelines/svg/BNB%20Chain_Symbol_Yellow.svg";
+
+// عناصر الصفحة
+const qrAddress = document.getElementById("qrAddress");
+const walletAddress = document.getElementById("walletAddress");
+const copyBtn = document.getElementById("copyBtn");
+const connectBtn = document.getElementById("connectBtn");
+const statusEl = document.getElementById("status");
+const connectionState =
+document.getElementById("connectionState");
+
+const scanBtn = document.getElementById("scanBtn");
+const scanResult = document.getElementById("scanResult");
+
+let connectedAccount = null;
+let requestId = 1;
+
+// عرض العنوان
+qrAddress.textContent = MY_ADDRESS;
+walletAddress.textContent = MY_ADDRESS;
+
+// إنشاء QR
+const qr = new QRCodeStyling({
+  width: 320,
+  height: 320,
+  type: "canvas",
+  data: MY_ADDRESS,
+  margin: 8,
+
+  qrOptions: {
+    errorCorrectionLevel: "H"
+  },
+
+  dotsOptions: {
+    color: "#08090c",
+    type: "dots"
+  },
+
+  cornersSquareOptions: {
+    color: "#08090c",
+    type: "extra-rounded"
+  },
+
+  cornersDotOptions: {
+    color: "#08090c",
+    type: "dot"
+  },
+
+  backgroundOptions: {
+    color: "#ffffff"
+  }
+});
+
+const qrContainer = document.getElementById("qrCode");
+qr.append(qrContainer);
+
+// الشعار
+const centerLogo = document.createElement("img");
+centerLogo.src = logoData;
+centerLogo.className = "qr-center-logo";
+centerLogo.alt = "BNB Chain";
+
+centerLogo.onerror = () => {
+  centerLogo.style.display = "none";
+};
+
+qrContainer.appendChild(centerLogo);
+
+// نسخ العنوان
+copyBtn.addEventListener("click", async () => {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(MY_ADDRESS);
+    } else {
+      const temp = document.createElement("textarea");
+      temp.value = MY_ADDRESS;
+      document.body.appendChild(temp);
+      temp.select();
+
+      const copied = document.execCommand("copy");
+      temp.remove();
+
+      if (!copied) throw new Error("Copy failed");
+    }
+
+    statusEl.textContent = "تم نسخ عنوان المحفظة بنجاح";
+
+  } catch (error) {
+    statusEl.textContent = "تعذر النسخ. انسخ العنوان يدوياً.";
+  }
+});
+
+// تغيير الشبكة
+async function switchToBSC(provider) {
+  try {
+    await provider.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: BSC_CHAIN_ID }]
+    });
+
+  } catch (error) {
+
+    if (error.code === 4902) {
+      await provider.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: BSC_CHAIN_ID,
+          chainName: "BNB Smart Chain",
+
+          nativeCurrency: {
+            name: "BNB",
+            symbol: "BNB",
+            decimals: 18
+          },
+
+          rpcUrls: [RPC_URL],
+          blockExplorerUrls: ["https://bscscan.com/"]
+        }]
+      });
+
+    } else {
+      throw error;
+    }
+  }
+}
+
+// تحديث الحساب
+function updateAccount(account) {
+  connectedAccount = account || null;
+
+  if (account) {
+    connectBtn.textContent =
+      account.slice(0, 6) + "..." + account.slice(-4);
+
+    connectionState.textContent = "المحفظة متصلة";
+
+  } else {
+    connectBtn.textContent = "ربط المحفظة";
+    connectionState.textContent = "المحفظة غير متصلة";
+    scanResult.textContent = "تم فصل المحفظة.";
+  }
+}
+
+// ربط المحفظة
+connectBtn.addEventListener("click", async () => {
+
+  const provider = window.ethereum;
+
+  if (!provider) {
+    statusEl.textContent =
+      "لم يتم العثور على محفظة متوافقة. افتح الصفحة من متصفح المحفظة.";
+    return;
+  }
+
+  connectBtn.disabled = true;
+  statusEl.textContent = "جارٍ طلب ربط المحفظة...";
+
+  try {
+    const accounts = await provider.request({
+      method: "eth_requestAccounts"
+    });
+
+    if (!accounts || !accounts.length) {
+      throw new Error("لم يتم العثور على حساب.");
+    }
+
+    updateAccount(accounts[0]);
+
+    await switchToBSC(provider);
+
+    const chainId = await provider.request({
+      method: "eth_chainId"
+    });
+
+    if (chainId.toLowerCase() !== BSC_CHAIN_ID) {
+      connectionState.textContent = "شبكة غير صحيحة";
+      statusEl.textContent = "يرجى اختيار BNB Smart Chain.";
+      return;
+    }
+
+    connectionState.textContent =
+      "المحفظة متصلة على BNB Smart Chain";
+
+    statusEl.textContent = "تم ربط المحفظة بنجاح.";
+
+  } catch (error) {
+
+    statusEl.textContent =
+      error.code === 4001
+      ? "رفضت طلب الربط من المحفظة."
+      : "تعذر الربط: " + (error.message || "خطأ غير معروف");
+
+  } finally {
+    connectBtn.disabled = false;
+  }
+});
+
+// مراقبة الحساب والشبكة
+if (window.ethereum && window.ethereum.on) {
+
+  window.ethereum.on("accountsChanged", (accounts) => {
+    updateAccount(accounts[0]);
+
+    statusEl.textContent = accounts.length
+      ? "تم تغيير الحساب المتصل."
+      : "تم فصل المحفظة.";
+  });
+
+  window.ethereum.on("chainChanged", (chainId) => {
+
+    if (chainId.toLowerCase() === BSC_CHAIN_ID) {
+      connectionState.textContent =
+        "المحفظة متصلة على BNB Smart Chain";
+      statusEl.textContent = "الشبكة صحيحة.";
+
+    } else {
+      connectionState.textContent =
+        "المحفظة متصلة - شبكة غير صحيحة";
+      statusEl.textContent =
+        "يرجى العودة إلى BNB Smart Chain.";
+    }
+  });
+}
+
+// التحقق من صحة العنوان
+function validAddress(address) {
+  return /^0x[a-fA-F0-9]{40}$/.test(address);
+}
+
+// استدعاء RPC للقراءة فقط
+async function rpcRequest(method, params) {
+
+  const provider = window.ethereum;
+
+  if (provider) {
+    const chainId = await provider.request({
+      method: "eth_chainId"
+    });
+
+    if (chainId.toLowerCase() !== BSC_CHAIN_ID) {
+      throw new Error("المحفظة ليست على شبكة BNB Smart Chain.");
+    }
+
+    return await provider.request({
+      method,
+      params
+    });
+  }
+
+  const response = await fetch(RPC_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: requestId++,
+      method,
+      params
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("تعذر الاتصال بالشبكة.");
+  }
+
+  const data = await response.json();
+
+  if (data.error) {
+    throw new Error(data.error.message || "خطأ RPC");
+  }
+
+  return data.result;
+}
+
+// تجهيز بيانات استدعاء العقد
+function encodeAddress(address) {
+  return address.toLowerCase().replace("0x", "").padStart(64, "0");
+}
+
+function encodeUint(value) {
+  return BigInt(value).toString(16).padStart(64, "0");
+}
+
+// قراءة رقم كبير دون فقدان الدقة
+function formatUnits(rawValue, decimals) {
+  const value = BigInt(rawValue);
+  const base = 10n ** BigInt(decimals);
+
+  const whole = value / base;
+  const fraction = value % base;
+
+  let fractionText = fraction
+    .toString()
+    .padStart(decimals, "0")
+    .replace(/0+$/, "");
+
+  return fractionText
+    ? whole.toString() + "." + fractionText
+    : whole.toString();
+}
+
+// فحص الأمان
+scanBtn.addEventListener("click", async () => {
+
+  if (!connectedAccount) {
+    scanResult.className = "scan-result result-error";
+    scanResult.textContent =
+      "يجب ربط محفظتك أولاً قبل الفحص.";
+    return;
+  }
+
+  const token =
+    document.getElementById("tokenContract").value.trim();
+
+  const spender =
+    document.getElementById("spenderAddress").value.trim();
+
+  const decimalsInput =
+    document.getElementById("tokenDecimals").value;
+
+  const decimals = Number(decimalsInput);
+
+  if (!validAddress(token)) {
+    scanResult.className = "scan-result result-error";
+    scanResult.textContent =
+      "عنوان عقد التوكن غير صحيح.";
+    return;
+  }
+
+  if (!validAddress(spender)) {
+    scanResult.className = "scan-result result-error";
+    scanResult.textContent =
+      "أدخل عنوان العقد الذي تريد فحص صلاحيته.";
+    return;
+  }
+
+  if (
+    !Number.isInteger(decimals) ||
+    decimals < 0 ||
+    decimals > 36
+  ) {
+    scanResult.className = "scan-result result-error";
+    scanResult.textContent =
+      "عدد المنازل العشرية يجب أن يكون بين 0 و36.";
+    return;
+  }
+
+  scanBtn.disabled = true;
+  scanBtn.textContent = "جارٍ الفحص...";
+  scanResult.className = "scan-result";
+  scanResult.textContent =
+    "جارٍ قراءة بيانات المحفظة من شبكة BNB...";
+
+  try {
+
+    // رصيد BNB
+    const nativeBalance = await rpcRequest(
+      "eth_getBalance",
+      [connectedAccount, "latest"]
+    );
+
+    const bnbBalance = formatUnits(
+      BigInt(nativeBalance),
+      18
+    );
+
+    // رصيد التوكن
+    const balanceCall =
+      "0x70a08231" + encodeAddress(connectedAccount);
+
+    const tokenBalanceRaw = await rpcRequest(
+      "eth_call",
+      [{ to: token, data: balanceCall }, "latest"]
+    );
+
+    const tokenBalance = formatUnits(
+      BigInt(tokenBalanceRaw),
+      decimals
+    );
+
+    // صلاحية الإنفاق
+    const allowanceCall =
+      "0xdd62ed3e" +
+      encodeAddress(connectedAccount) +
+      encodeAddress(spender);
+
+    const allowanceRaw = await rpcRequest(
+      "eth_call",
+      [{ to: token, data: allowanceCall }, "latest"]
+    );
+
+    const allowance = BigInt(allowanceRaw);
+    const allowanceFormatted = formatUnits(
+      allowance,
+      decimals
+    );
+
+    const hasAllowance = allowance > 0n;
+
+    scanResult.className =
+      hasAllowance
+      ? "scan-result result-warning"
+      : "scan-result result-good";
+
+    scanResult.innerHTML = `
+      <strong>اكتمل الفحص بنجاح</strong>
+      <hr>
+      <strong>عنوان المحفظة:</strong><br>
+      ${connectedAccount}
+      <br><br>
+      <strong>رصيد BNB:</strong><br>
+      ${bnbBalance}
+      <br><br>
+      <strong>رصيد التوكن:</strong><br>
+      ${tokenBalance}
+      <br><br>
+      <strong>العقد الذي تم فحصه:</strong><br>
+      ${spender}
+      <br><br>
+      <strong>صلاحية الإنفاق:</strong><br>
+      ${allowanceFormatted}
+      <br><br>
+      ${
+        hasAllowance
+        ? "⚠️ توجد صلاحية إنفاق غير صفرية لهذا العقد. راجعها قبل اتخاذ أي إجراء."
+        : "✅ لا توجد صلاحية إنفاق لهذا العقد على هذا التوكن."
+      }
+    `;
+
+  } catch (error) {
+
+    scanResult.className = "scan-result result-error";
+    scanResult.textContent =
+      "تعذر إتمام الفحص: " +
+      (error.message || "خطأ غير معروف");
+
+  } finally {
+    scanBtn.disabled = false;
+    scanBtn.textContent = "بدء فحص الأمان";
+  }
+});
+
+</script>
+
+</body>
+</html>
