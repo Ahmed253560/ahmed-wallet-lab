@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@reown/appkit": "latest",
-    "@reown/appkit-universal-connector": "latest",
-    "@reown/appkit-common": "latest"
+    "@reown/appkit-adapter-ethers": "latest",
+    "ethers": "^6.14.0"
   },
   "devDependencies": {
     "vite": "latest"
