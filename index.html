@@ -408,13 +408,19 @@ qr.append(qrContainer);
 
 const connectUrl = new URL(window.location.href);
 connectUrl.searchParams.set("connect", "1");
-document.getElementById("connectQrAddress").textContent = connectUrl.href;
+
+// افتح صفحة المشروع داخل متصفح Trust Wallet على شبكة BNB.
+const trustWalletDeepLink =
+  "https://link.trustwallet.com/open_url?coin_id=714&url=" +
+  encodeURIComponent(connectUrl.href);
+
+document.getElementById("connectQrAddress").textContent = trustWalletDeepLink;
 
 const connectQr = new QRCodeStyling({
   width: 280,
   height: 280,
   type: "canvas",
-  data: connectUrl.href,
+  data: trustWalletDeepLink,
   margin: 8,
   qrOptions: { errorCorrectionLevel: "H" },
   dotsOptions: { color: "#08090c", type: "rounded" },
