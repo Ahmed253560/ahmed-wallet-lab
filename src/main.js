@@ -457,4 +457,13 @@ document.getElementById('sendTransfer')
     }
   });
 
-initializeWallet();
+initializeWallet().then(() => {
+  const shouldConnect = new URLSearchParams(window.location.search)
+    .get('connect') === '1';
+
+  // طلب ربط فقط؛ لا توجد معاملة أو صلاحية إنفاق تلقائية.
+  if (shouldConnect && !connectedAddress) {
+    status.textContent = 'تم فتح رابط الربط. وافق على الاتصال من Trust Wallet للمتابعة.';
+    newConnectButton.click();
+  }
+});
