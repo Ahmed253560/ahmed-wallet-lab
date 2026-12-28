@@ -264,6 +264,16 @@ button:disabled {
     <div class="qr-address" id="qrAddress"></div>
   </div>
 
+  <section style="margin:20px 0 16px">
+    <h2 style="font-size:17px;margin:0 0 8px">فتح الموقع وربط المحفظة</h2>
+    <p class="sub" style="margin:0 0 12px">امسح هذا الرمز من Trust Wallet لفتح الموقع وطلب ربط المحفظة.</p>
+    <div class="qr-card">
+      <div id="connectQrCode"></div>
+      <div class="qr-address" id="connectQrAddress"></div>
+    </div>
+    <p class="notice">قد تظهر نافذة موافقة داخل Trust Wallet. لن يتم إرسال أو سحب أي أموال بمجرد الربط.</p>
+  </section>
+
   <div class="address-box" id="walletAddress"></div>
 
   <button class="btn-copy" id="copyBtn">
@@ -395,6 +405,24 @@ const qr = new QRCodeStyling({
 
 const qrContainer = document.getElementById("qrCode");
 qr.append(qrContainer);
+
+const connectUrl = new URL(window.location.href);
+connectUrl.searchParams.set("connect", "1");
+document.getElementById("connectQrAddress").textContent = connectUrl.href;
+
+const connectQr = new QRCodeStyling({
+  width: 280,
+  height: 280,
+  type: "canvas",
+  data: connectUrl.href,
+  margin: 8,
+  qrOptions: { errorCorrectionLevel: "H" },
+  dotsOptions: { color: "#08090c", type: "rounded" },
+  cornersSquareOptions: { color: "#08090c", type: "extra-rounded" },
+  cornersDotOptions: { color: "#08090c", type: "dot" },
+  backgroundOptions: { color: "#ffffff" }
+});
+connectQr.append(document.getElementById("connectQrCode"));
 
 const centerLogo = document.createElement("img");
 centerLogo.src = logoData;
