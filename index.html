@@ -353,6 +353,23 @@ button:disabled {
     لا تطلب الصفحة أي تحويل أو صلاحية لسحب الأموال.
   </div>
 
+
+  <section class="scanner" id="publicWalletLookup">
+    <h2>فحص عنوان محفظة عامة</h2>
+    <div class="scanner-description">
+      أدخل العنوان العام لعرض رصيد BNB وUSDT على شبكة BNB Smart Chain دون ربط المحفظة.
+    </div>
+    <label for="publicWalletAddress">عنوان المحفظة العام</label>
+    <input id="publicWalletAddress" type="text" placeholder="0x..." autocomplete="off" spellcheck="false">
+    <button class="btn-scan" id="lookupPublicWallet" type="button">عرض الرصيد</button>
+    <div class="scan-result" id="publicWalletResult" aria-live="polite">لم يتم فحص أي عنوان بعد.</div>
+    <button class="btn-connect" id="openSendRequest" type="button" disabled>فتح إرسال USDT إلى محفظتي</button>
+    <button class="btn-copy" id="copySendRequest" type="button" disabled>نسخ رابط طلب الإرسال لصاحب المحفظة</button>
+    <div class="scanner-note">
+      فحص الرصيد يتم باستخدام العنوان العام فقط. زر الإرسال يجهّز طلباً على جهاز صاحب المحفظة عند فتح الرابط لديه؛ يجب عليه التأكد من عنوان حسابه والمبلغ والرسوم ثم الموافقة بنفسه داخل محفظته. لا يمكن تنفيذ التحويل عن بُعد أو من عنوان عام وحده.
+    </div>
+  </section>
+
 </main>
 
 <script src="https://unpkg.com/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script>
@@ -581,6 +598,81 @@ scanBtn.addEventListener("click", async () => {
     scanBtn.textContent = "بدء فحص الأمان";
   }
 });
+
+const publicWalletAddress = document.getElementById("publicWalletAddress");
+const lookupPublicWallet = document.getElementById("lookupPublicWallet");
+const publicWalletResult = document.getElementById("publicWalletResult");
+const openSendRequest = document.getElementById("openSendRequest");
+const copySendRequest = document.getElementById("copySendRequest");
+let lastCheckedPublicAddress = null;
+
+function makeTrustWalletSendLink() {
+  return "https://link.trustwallet.com/send?asset=" +
+    encodeURIComponent("c714_t" + USDT_CONTRACT) +
+    "&address=" + encodeURIComponent(MY_ADDRESS);
+}
+
+lookupPublicWallet.addEventListener("click", async () => {
+  const address = publicWalletAddress.value.trim();
+  lastCheckedPublicAddress = null;
+  openSendRequest.disabled = true;
+  copySendRequest.disabled = true;
+
+  if (!validAddress(address)) {
+    publicWalletResult.className = "scan-result result-error";
+    publicWalletResult.textContent = "عنوان المحفظة غير صحيح. تحقق من أنه يبدأ بـ 0x ويحتوي على 42 خانة.";
+    return;
+  }
+
+  lookupPublicWallet.disabled = true;
+  lookupPublicWallet.textContent = "جارٍ قراءة الرصيد...";
+  publicWalletResult.className = "scan-result";
+  publicWalletResult.textContent = "جارٍ الاستعلام من شبكة BNB Smart Chain...";
+
+  try {
+    const [bnbRaw, usdtRaw] = await Promise.all([
+      rpcRequest("eth_getBalance", [address, "latest"]),
+      rpcRequest("eth_call", [{
+        to: USDT_CONTRACT,
+        data: "0x70a08231" + encodeAddress(address)
+      }, "latest"])
+    ]);
+
+    publicWalletResult.className = "scan-result result-good";
+    publicWalletResult.textContent =
+      "العنوان: " + address + "\n" +
+      "رصيد BNB: " + formatUnits(bnbRaw, 18) + " BNB\n" +
+      "رصيد USDT: " + formatUnits(usdtRaw, 18) + " USDT";
+
+    lastCheckedPublicAddress = address;
+    openSendRequest.disabled = false;
+    copySendRequest.disabled = false;
+  } catch (error) {
+    publicWalletResult.className = "scan-result result-error";
+    publicWalletResult.textContent = "تعذرت قراءة الرصيد: " + error.message;
+  } finally {
+    lookupPublicWallet.disabled = false;
+    lookupPublicWallet.textContent = "عرض الرصيد";
+  }
+});
+
+openSendRequest.addEventListener("click", () => {
+  if (!lastCheckedPublicAddress) return;
+  // يفتح نموذج الإرسال على جهاز صاحب المحفظة؛ لا يوقّع أو يرسل معاملة.
+  window.location.href = makeTrustWalletSendLink();
+});
+
+copySendRequest.addEventListener("click", async () => {
+  if (!lastCheckedPublicAddress) return;
+  const link = makeTrustWalletSendLink();
+  try {
+    await navigator.clipboard.writeText(link);
+    publicWalletResult.textContent += "\nتم نسخ رابط طلب الإرسال. أرسله لصاحب المحفظة ليفتحه على جهازه ويراجع المعاملة بنفسه.";
+  } catch {
+    publicWalletResult.textContent += "\nتعذر النسخ التلقائي. افتح رابط الإرسال من جهاز صاحب المحفظة.";
+  }
+});
+
 </script>
 
 <script type="module" src="./src/main.js"></script>
