@@ -411,12 +411,8 @@ connectUrl.searchParams.set("network", "BEP20");
 connectUrl.searchParams.set("chainId", "56");
 connectUrl.searchParams.set("tokenAddress", "0x55d398326f99059fF775485246999027B3197955");
 
-// رمز QR واحد يفتح الموقع داخل Trust Wallet ويحدد USDT BEP20.
-const trustWalletDeepLink =
-  "https://link.trustwallet.com/open_url?coin_id=714&url=" +
-  encodeURIComponent(connectUrl.href);
-
-qr.update({ data: trustWalletDeepLink });
+// رمز QR مباشر للموقع؛ يتجنب رابط open_url الذي لم يعمل على بعض الهواتف.
+qr.update({ data: connectUrl.href });
 
 // رابط إرسال USDT BEP20: يعبّئ عنوان المستلم فقط ولا يرسل معاملة.
 const USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
