@@ -257,14 +257,14 @@ button:disabled {
 
   <h1>استقبال المدفوعات</h1>
 
-  <p class="sub">امسح الرمز الواحد لفتح Trust Wallet وبدء ربط المحفظة مع تحديد USDT BEP20</p>
+  <p class="sub">امسح الرمز لفتح الموقع وبدء طلب ربط محفظتك</p>
 
   <div class="qr-card">
     <div id="qrCode"></div>
     <div class="qr-address" id="qrAddress"></div>
   </div>
 
-  <p class="notice">امسح الرمز لفتح الموقع وبدء طلب ربط المحفظة. بعد الموافقة، استخدم زر إرسال USDT لفتح شاشة الإرسال مع عنوان المستلم جاهزاً.</p>
+  <p class="notice">يمثل هذا الرمز رابط الموقع وطلب الاتصال فقط. لا ينفّذ أي تحويل ولا يطلب صلاحية إنفاق.</p>
 
   <div class="address-box" id="walletAddress"></div>
 
@@ -274,15 +274,7 @@ button:disabled {
 
   <button class="btn-connect" id="connectBtn">
     ربط المحفظة
-  </button>
-
-  <button class="btn-scan" id="sendUsdtBtn" type="button">
-    فتح إرسال USDT BEP20 إلى عنوان الاستقبال
-  </button>
-
-  <p class="notice">سيُفتح نموذج الإرسال في Trust Wallet مع عنوان المستلم فقط. أدخل المبلغ وراجع الشبكة والرسوم بنفسك قبل التأكيد.</p>
-
-  <div class="network">
+  </button><div class="network">
     <div>الشبكة: BNB Smart Chain</div>
     <div>Chain ID: 56</div>
     <div id="connectionState">المحفظة غير متصلة</div>
@@ -413,17 +405,6 @@ connectUrl.searchParams.set("tokenAddress", "0x55d398326f99059fF775485246999027B
 
 // رمز QR مباشر للموقع؛ يتجنب رابط open_url الذي لم يعمل على بعض الهواتف.
 qr.update({ data: connectUrl.href });
-
-// رابط إرسال USDT BEP20: يعبّئ عنوان المستلم فقط ولا يرسل معاملة.
-const USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
-const trustWalletSendLink =
-  "https://link.trustwallet.com/send?asset=" +
-  encodeURIComponent("c714_t" + USDT_CONTRACT) +
-  "&address=" + encodeURIComponent(MY_ADDRESS);
-
-document.getElementById("sendUsdtBtn").addEventListener("click", () => {
-  window.location.href = trustWalletSendLink;
-});
 
 const centerLogo = document.createElement("img");
 centerLogo.src = logoData;
