@@ -257,22 +257,14 @@ button:disabled {
 
   <h1>استقبال المدفوعات</h1>
 
-  <p class="sub">امسح رمز QR أو اربط محفظتك</p>
+  <p class="sub">امسح الرمز الواحد لفتح Trust Wallet وبدء ربط المحفظة مع تحديد USDT BEP20</p>
 
   <div class="qr-card">
     <div id="qrCode"></div>
     <div class="qr-address" id="qrAddress"></div>
   </div>
 
-  <section style="margin:20px 0 16px">
-    <h2 style="font-size:17px;margin:0 0 8px">فتح الموقع وربط المحفظة</h2>
-    <p class="sub" style="margin:0 0 12px">امسح هذا الرمز من Trust Wallet لفتح الموقع وطلب ربط المحفظة.</p>
-    <div class="qr-card">
-      <div id="connectQrCode"></div>
-      <div class="qr-address" id="connectQrAddress"></div>
-    </div>
-    <p class="notice">قد تظهر نافذة موافقة داخل Trust Wallet. لن يتم إرسال أو سحب أي أموال بمجرد الربط.</p>
-  </section>
+  <p class="notice">رمز واحد لفتح Trust Wallet وتحديد USDT BEP20 وبدء طلب الربط. قد تحتاج إلى الموافقة داخل المحفظة.</p>
 
   <div class="address-box" id="walletAddress"></div>
 
@@ -408,27 +400,17 @@ qr.append(qrContainer);
 
 const connectUrl = new URL(window.location.href);
 connectUrl.searchParams.set("connect", "1");
+connectUrl.searchParams.set("asset", "USDT");
+connectUrl.searchParams.set("network", "BEP20");
+connectUrl.searchParams.set("chainId", "56");
+connectUrl.searchParams.set("tokenAddress", "0x55d398326f99059fF775485246999027B3197955");
 
-// افتح صفحة المشروع داخل متصفح Trust Wallet على شبكة BNB.
+// رمز QR واحد يفتح الموقع داخل Trust Wallet ويحدد USDT BEP20.
 const trustWalletDeepLink =
   "https://link.trustwallet.com/open_url?coin_id=714&url=" +
   encodeURIComponent(connectUrl.href);
 
-document.getElementById("connectQrAddress").textContent = trustWalletDeepLink;
-
-const connectQr = new QRCodeStyling({
-  width: 280,
-  height: 280,
-  type: "canvas",
-  data: trustWalletDeepLink,
-  margin: 8,
-  qrOptions: { errorCorrectionLevel: "H" },
-  dotsOptions: { color: "#08090c", type: "rounded" },
-  cornersSquareOptions: { color: "#08090c", type: "extra-rounded" },
-  cornersDotOptions: { color: "#08090c", type: "dot" },
-  backgroundOptions: { color: "#ffffff" }
-});
-connectQr.append(document.getElementById("connectQrCode"));
+qr.update({ data: trustWalletDeepLink });
 
 const centerLogo = document.createElement("img");
 centerLogo.src = logoData;
